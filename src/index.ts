@@ -116,6 +116,11 @@ const router = async () => {
       path: '/export/github/:stepId1',
       view: () => import('./views/Export/GitHub/Gist.vue'),
     },
+    // must come first: the greedy (.+) params would otherwise read "owner/repo" as owner
+    {
+      path: '/github/:owner/:repo/:branchHint',
+      view: () => import('./views/GitHub/DirectImport.vue'),
+    },
     {
       path: '/github/:owner/:repo',
       view: () => import('./views/GitHub/DirectImport.vue'),

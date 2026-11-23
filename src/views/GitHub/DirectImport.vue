@@ -23,6 +23,8 @@ export default defineComponent({
   props: {
     owner: { type: String, required: true },
     repo: { type: String, required: true },
+    // URI-encoded branch from ?/github/owner/repo/<branch>; empty = default branch
+    branchHint: { type: String, default: "" },
   },
 
   data() {
@@ -68,7 +70,8 @@ export default defineComponent({
       this.patReason = "";
       const pat = getGithubPat();
 
-      const repo = await GitHub.loadRepoTree(this.owner, this.repo, undefined, pat);
+      const hint = this.branchHint ? decodeURIComponent(this.branchHint) : undefined;
+      const repo = await GitHub.loadRepoTree(this.owner, this.repo, hint, pat);
       if (GitHub.isError(repo)) return this.handleError(repo);
 
       this.branch = repo.branch;

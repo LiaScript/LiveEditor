@@ -44,11 +44,16 @@ export function isError(value: any): value is GitHubError {
  *   - "https://github.com/owner/repo"
  *   - "https://github.com/owner/repo/tree/<branch>/<path...>"
  *   - "git@github.com:owner/repo.git"
+ *   - any of the above with "#<branch>" appended
  * Returns null if no owner/repo could be extracted.
  */
 export function parseRepoUrl(input: string): RepoRef | null {
   let s = (input || '').trim()
   if (!s) return null
+
+  const hash = s.indexOf('#')
+  const hashBranch = hash >= 0 ? s.slice(hash + 1).trim() || undefined : undefined
+  if (hash >= 0) s = s.slice(0, hash)
 
   // git@github.com:owner/repo.git
   s = s.replace(/^git@github\.com:/, 'https://github.com/')
@@ -71,7 +76,7 @@ export function parseRepoUrl(input: string): RepoRef | null {
     if (parts.length > 4) path = parts.slice(4).join('/')
   }
 
-  return { owner, repo, branch, path }
+  return { owner, repo, branch: hashBranch || branch, path }
 }
 
 function headers(pat?: string): Record<string, string> {
@@ -257,6 +262,8 @@ export async function loadRepoTree(
     if (head.error === 'not_found' || /repository is empty/i.test(head.message)) {
       const info = await getRepoInfo(owner, repo, pat)
       if (isError(info)) return info
+      // an empty repo answers 409; a 404 for a requested branch means it does not exist
+      if (branchHint && head.error === 'not_found') return head
       return { branch, commitSha: '', items: [], truncated: false, empty: true }
     }
     return head

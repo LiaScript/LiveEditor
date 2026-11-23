@@ -128,7 +128,9 @@ export const importSources: ImportSource[] = [
     async onSubmit(input) {
       const ref = parseRepoUrl(input);
       if (!ref) throw new Error("invalidRepo");
-      navigateTo("?/github/" + ref.owner + "/" + ref.repo);
+      navigateTo(
+        "?/github/" + ref.owner + "/" + ref.repo + (ref.branch ? "/" + encodeURIComponent(ref.branch) : "")
+      );
     },
   },
 
