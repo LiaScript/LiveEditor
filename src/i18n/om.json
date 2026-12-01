@@ -88,8 +88,7 @@
     "nothingPublished": "Ammaaf homtuu hin jiru. Hidhaawwan as uumtu tarree kana keessatti mul'atu.",
     "items": {
       "collaborationLink": {
-        "label": "Kallattiin gulaaluuf affeeri",
-        "desc": "Namni hidhaa qabu hundi yeroo tokkotti koorsii tokkicha gulaala."
+        "label": "Kallattiin gulaaluuf affeeri"
       },
       "snapshotUrl": {
         "label": "Garagalcha gulaalamuu danda'u ergi",

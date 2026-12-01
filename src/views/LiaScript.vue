@@ -44,6 +44,8 @@ import {
 
 import logoImg from "url:../../assets/logo.png";
 
+const LINK_ON_OPEN_KEY = "liaeditor:linkOnOpen";
+
 export default {
   name: "LiaScript",
 
@@ -162,6 +164,16 @@ export default {
     ) {
       sessionStorage.removeItem(BACKUP_ON_OPEN_KEY);
       this.$nextTick(() => (this.$refs.shareModal as any)?.open("export"));
+    }
+
+    // just switched to a live mode from the share dialog: show the invite link
+    if (
+      this.$props.storageId &&
+      this.$props.connection &&
+      sessionStorage.getItem(LINK_ON_OPEN_KEY) === this.$props.storageId
+    ) {
+      sessionStorage.removeItem(LINK_ON_OPEN_KEY);
+      this.$nextTick(() => this.shareLink());
     }
   },
 
@@ -383,7 +395,22 @@ export default {
           sections: [
             {
               items: [
-                needsProject({ id: "collaborationLink", icon: "bi-people", label: t("share.items.collaborationLink.label"), desc: t("share.items.collaborationLink.desc"), tags: [tag.live, tag.sameCourse], tech: "WebRTC", action: t("share.actions.showLink"), primary: true }),
+                // one card per live mode: the button names what it does, show the
+                // link (mode already on) or switch the course into that mode first
+                ...this.connOptions
+                  .filter((o: any) => o.tech)
+                  .map((o: any) =>
+                    needsProject({
+                      id: "live-" + o.id,
+                      icon: "bi-people",
+                      label: t(o.labelKey),
+                      desc: t(o.descKey),
+                      tags: o.active ? [tag.live, tag.sameCourse] : [tag.sameCourse],
+                      tech: o.tech,
+                      action: t(o.active ? "share.actions.showLink" : o.ariaKey),
+                      primary: o.active || (this.conn.type === "Offline" && o.id === "webrtc"),
+                    })
+                  ),
                 { id: "snapshotUrl", icon: "bi-copy", label: t("share.items.snapshotUrl.label"), desc: t("share.items.snapshotUrl.desc"), tags: [tag.ownCopy, tag.shortOnly], tech: "Snapshot-URL", action: t("share.actions.createLink") },
                 { id: "externalResource", icon: "bi-link-45deg", label: t("share.items.externalResource.label"), desc: t("share.items.externalResource.desc"), action: t("share.actions.enterUrl") },
               ],
@@ -494,7 +521,8 @@ export default {
     // Map a card id from ShareModal back to the existing action methods.
     onShareAction(id: string) {
       const actions: Record<string, () => void> = {
-        collaborationLink: () => this.shareLink(),
+        "live-webrtc": () => this.goLive("webrtc"),
+        "live-websocket": () => this.goLive("websocket"),
         snapshotUrl: () => this.shareCode(),
         embedCode: () => this.embedCode(),
         externalResource: () => this.shareFile(),
@@ -634,16 +662,21 @@ export default {
       if ((this.meta as any)?.meta?.localFolder) this.localFolderSyncVisible = true;
     },
 
-    shareLink() {
-      let link = window.location.toString();
+    // The invite link only works while this browser is in the same live mode:
+    // switch first (a page load, like the mode menu) and show the link after.
+    goLive(mode: string) {
+      if (this.$props.connection === mode) return this.shareLink();
+      sessionStorage.setItem(LINK_ON_OPEN_KEY, this.$props.storageId);
+      window.location.href = this.urlPath(["edit", this.$props.storageId, mode]);
+    },
 
-      if (!link.endsWith("/webrtc") && !link.endsWith("/websocket")) {
-        link += "/webrtc";
-      }
+    shareLink() {
       this.$refs.modal.show({
         title: this.$t("share.items.collaborationLink.label"),
         intro: this.$t("result.collaborationIntro"),
-        entries: [{ value: link, kind: "link" }],
+        entries: [
+          { value: this.urlPath(["edit", this.$props.storageId, this.$props.connection]), kind: "link" },
+        ],
         note: this.$t("result.collaborationNote"),
       });
     },

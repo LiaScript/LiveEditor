@@ -88,8 +88,7 @@
     "nothingPublished": "Jeszcze nic. Linki utworzone tutaj pojawią się na tej liście.",
     "items": {
       "collaborationLink": {
-        "label": "Zaproś do wspólnej edycji na żywo",
-        "desc": "Każdy, kto ma link, edytuje ten sam kurs w tym samym czasie."
+        "label": "Zaproś do wspólnej edycji na żywo"
       },
       "snapshotUrl": {
         "label": "Wyślij kopię do edycji",

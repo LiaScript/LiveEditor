@@ -88,8 +88,7 @@
     "nothingPublished": "Belum ada apa-apa. Pautan yang anda cipta di sini akan muncul dalam senarai ini.",
     "items": {
       "collaborationLink": {
-        "label": "Jemput untuk menyunting secara langsung",
-        "desc": "Semua orang yang mempunyai pautan menyunting kursus yang sama pada masa yang sama."
+        "label": "Jemput untuk menyunting secara langsung"
       },
       "snapshotUrl": {
         "label": "Hantar salinan yang boleh disunting",

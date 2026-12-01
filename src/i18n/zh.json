@@ -88,8 +88,7 @@
     "nothingPublished": "还没有内容。你在这里创建的链接会显示在此列表中。",
     "items": {
       "collaborationLink": {
-        "label": "邀请实时共同编辑",
-        "desc": "所有拿到链接的人同时编辑同一门课程。"
+        "label": "邀请实时共同编辑"
       },
       "snapshotUrl": {
         "label": "发送可编辑的副本",

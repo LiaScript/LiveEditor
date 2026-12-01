@@ -88,8 +88,7 @@
     "nothingPublished": "아직 없습니다. 여기서 만든 링크가 이 목록에 표시됩니다.",
     "items": {
       "collaborationLink": {
-        "label": "실시간 편집에 초대",
-        "desc": "링크가 있는 모든 사람이 같은 과정을 동시에 편집합니다."
+        "label": "실시간 편집에 초대"
       },
       "snapshotUrl": {
         "label": "편집 가능한 사본 보내기",

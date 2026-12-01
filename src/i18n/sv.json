@@ -88,8 +88,7 @@
     "nothingPublished": "Inget än. Länkar som du skapar här visas i den här listan.",
     "items": {
       "collaborationLink": {
-        "label": "Bjud in till live-redigering",
-        "desc": "Alla med länken redigerar samma kurs samtidigt."
+        "label": "Bjud in till live-redigering"
       },
       "snapshotUrl": {
         "label": "Skicka en redigerbar kopia",

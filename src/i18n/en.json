@@ -88,8 +88,7 @@
     "nothingPublished": "Nothing yet. Links you create here will show up in this list.",
     "items": {
       "collaborationLink": {
-        "label": "Invite to edit live",
-        "desc": "Everyone with the link edits the same course at the same time."
+        "label": "Invite to edit live"
       },
       "snapshotUrl": {
         "label": "Send an editable copy",

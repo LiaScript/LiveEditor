@@ -88,8 +88,7 @@
     "nothingPublished": "Még semmi. Az itt létrehozott linkek ebben a listában jelennek meg.",
     "items": {
       "collaborationLink": {
-        "label": "Meghívás élő szerkesztésre",
-        "desc": "Mindenki, akinél megvan a link, egyszerre ugyanazt a kurzust szerkeszti."
+        "label": "Meghívás élő szerkesztésre"
       },
       "snapshotUrl": {
         "label": "Szerkeszthető másolat küldése",

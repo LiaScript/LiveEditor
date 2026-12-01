@@ -88,8 +88,7 @@
     "nothingPublished": "まだ何もありません。ここで作成したリンクがこの一覧に表示されます。",
     "items": {
       "collaborationLink": {
-        "label": "ライブ編集に招待",
-        "desc": "リンクを持つ全員が同じコースを同時に編集します。"
+        "label": "ライブ編集に招待"
       },
       "snapshotUrl": {
         "label": "編集可能なコピーを送る",

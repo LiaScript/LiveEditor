@@ -88,8 +88,7 @@
     "nothingPublished": "Henüz bir şey yok. Burada oluşturduğunuz bağlantılar bu listede görünür.",
     "items": {
       "collaborationLink": {
-        "label": "Canlı düzenlemeye davet et",
-        "desc": "Bağlantıya sahip herkes aynı kursu aynı anda düzenler."
+        "label": "Canlı düzenlemeye davet et"
       },
       "snapshotUrl": {
         "label": "Düzenlenebilir bir kopya gönder",

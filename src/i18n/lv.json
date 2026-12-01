@@ -88,8 +88,7 @@
     "nothingPublished": "Vēl nekā nav. Šeit izveidotās saites parādīsies šajā sarakstā.",
     "items": {
       "collaborationLink": {
-        "label": "Aicināt rediģēt tiešraidē",
-        "desc": "Visi, kam ir saite, vienlaikus rediģē vienu un to pašu kursu."
+        "label": "Aicināt rediģēt tiešraidē"
       },
       "snapshotUrl": {
         "label": "Nosūtīt rediģējamu kopiju",

@@ -88,8 +88,7 @@
     "nothingPublished": "Kol kas nieko. Čia sukurtos nuorodos bus rodomos šiame sąraše.",
     "items": {
       "collaborationLink": {
-        "label": "Pakviesti redaguoti gyvai",
-        "desc": "Visi, turintys nuorodą, tuo pačiu metu redaguoja tą patį kursą."
+        "label": "Pakviesti redaguoti gyvai"
       },
       "snapshotUrl": {
         "label": "Siųsti redaguojamą kopiją",

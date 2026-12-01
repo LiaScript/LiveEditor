@@ -88,8 +88,7 @@
     "nothingPublished": "Rien pour l'instant. Les liens que vous créez ici apparaîtront dans cette liste.",
     "items": {
       "collaborationLink": {
-        "label": "Inviter à modifier en direct",
-        "desc": "Toutes les personnes ayant le lien modifient le même cours en même temps."
+        "label": "Inviter à modifier en direct"
       },
       "snapshotUrl": {
         "label": "Envoyer une copie modifiable",

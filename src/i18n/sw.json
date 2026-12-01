@@ -88,8 +88,7 @@
     "nothingPublished": "Bado hakuna kitu. Viungo utakavyotengeneza hapa vitaonekana kwenye orodha hii.",
     "items": {
       "collaborationLink": {
-        "label": "Alika kuhariri moja kwa moja",
-        "desc": "Kila mwenye kiungo anahariri kozi ileile kwa wakati mmoja."
+        "label": "Alika kuhariri moja kwa moja"
       },
       "snapshotUrl": {
         "label": "Tuma nakala inayoweza kuhaririwa",

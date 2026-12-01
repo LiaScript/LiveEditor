@@ -88,8 +88,7 @@
     "nothingPublished": "Zatím nic. Odkazy, které zde vytvoříte, se zobrazí v tomto seznamu.",
     "items": {
       "collaborationLink": {
-        "label": "Pozvat k živým úpravám",
-        "desc": "Všichni s odkazem upravují stejný kurz ve stejnou chvíli."
+        "label": "Pozvat k živým úpravám"
       },
       "snapshotUrl": {
         "label": "Poslat upravitelnou kopii",

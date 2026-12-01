@@ -88,8 +88,7 @@
     "nothingPublished": "Noch nichts. Links, die du hier erzeugst, erscheinen in dieser Liste.",
     "items": {
       "collaborationLink": {
-        "label": "Live zum Mitschreiben einladen",
-        "desc": "Alle mit dem Link bearbeiten gleichzeitig denselben Kurs."
+        "label": "Live zum Mitschreiben einladen"
       },
       "snapshotUrl": {
         "label": "Bearbeitbare Kopie verschicken",

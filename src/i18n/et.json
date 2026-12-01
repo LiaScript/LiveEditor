@@ -88,8 +88,7 @@
     "nothingPublished": "Veel pole midagi. Siin loodud lingid ilmuvad sellesse loendisse.",
     "items": {
       "collaborationLink": {
-        "label": "Kutsu koos muutma",
-        "desc": "Kõik, kellel on link, muudavad sama kursust samal ajal."
+        "label": "Kutsu koos muutma"
       },
       "snapshotUrl": {
         "label": "Saada muudetav koopia",

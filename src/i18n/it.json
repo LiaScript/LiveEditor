@@ -88,8 +88,7 @@
     "nothingPublished": "Ancora niente. I link che crei qui compariranno in questo elenco.",
     "items": {
       "collaborationLink": {
-        "label": "Invita a modificare in diretta",
-        "desc": "Chiunque abbia il link modifica lo stesso corso nello stesso momento."
+        "label": "Invita a modificare in diretta"
       },
       "snapshotUrl": {
         "label": "Invia una copia modificabile",

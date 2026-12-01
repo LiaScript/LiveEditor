@@ -88,8 +88,7 @@
     "nothingPublished": "Intet endnu. Links, du opretter her, vises i denne liste.",
     "items": {
       "collaborationLink": {
-        "label": "Inviter til live-redigering",
-        "desc": "Alle med linket redigerer det samme kursus på samme tid."
+        "label": "Inviter til live-redigering"
       },
       "snapshotUrl": {
         "label": "Send en redigerbar kopi",

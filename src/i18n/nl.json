@@ -88,8 +88,7 @@
     "nothingPublished": "Nog niets. Links die je hier maakt, verschijnen in deze lijst.",
     "items": {
       "collaborationLink": {
-        "label": "Uitnodigen om live mee te schrijven",
-        "desc": "Iedereen met de link bewerkt tegelijk dezelfde cursus."
+        "label": "Uitnodigen om live mee te schrijven"
       },
       "snapshotUrl": {
         "label": "Bewerkbare kopie versturen",

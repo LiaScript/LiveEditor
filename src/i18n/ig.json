@@ -88,8 +88,7 @@
     "nothingPublished": "Ọ dịbeghị ihe ọ bụla. Njikọ ị mepụtara ebe a ga-apụta na ndepụta a.",
     "items": {
       "collaborationLink": {
-        "label": "Kpọọ ka a dezie ozugbo",
-        "desc": "Onye ọ bụla nwere njikọ ahụ na-edezi otu ọmụmụ ahụ n'otu oge."
+        "label": "Kpọọ ka a dezie ozugbo"
       },
       "snapshotUrl": {
         "label": "Zipu mbipụta a ga-edezi",
