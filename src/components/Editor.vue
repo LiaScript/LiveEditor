@@ -1,11 +1,9 @@
 <script lang="ts">
-import * as Y from "yjs";
-
-import { IndexeddbPersistence } from "y-indexeddb";
 import { MonacoBinding } from "y-monaco";
 import {
   getProjectDoc,
   releaseProjectDoc,
+  handOffProjectDoc,
   ProjectDoc,
   isTextFile,
   isImageFile,
@@ -414,6 +412,16 @@ export default {
       }
     },
 
+    // A rename, move or delete (also by another participant) removes the
+    // Y.Text the editor is bound to; typing into it would be lost unnoticed.
+    onFileTextChange() {
+      if (!this.projectDoc) return;
+      if (this.previewPath && !this.projectDoc.exists(this.previewPath)) this.setPreviewPath("");
+      if (this.activeView !== "text" || !currentYText?._item?.deleted) return;
+      if (this.projectDoc.exists(this.activePath)) this.openPath(this.activePath, this.activeMime);
+      else this.openMain();
+    },
+
     // Open the main course document for editing.
     openMain() {
       if (!this.projectDoc) return;
@@ -740,49 +748,32 @@ $$
           break;
         }
 
-        case "init": {
-          for (const el of Snippets) {
-            if (el.label === "lia-init") {
-              Editor.setValue(el.insertText);
-              break;
-            }
-          }
-          break;
-        }
-
-        case "init-welcome": {
-          Editor.setValue(tutorialFor(this.$i18n.locale));
-          break;
-        }
-
-        case "init-full": {
-          for (const el of Snippets) {
-            if (el.label === "lia-template-full") {
-              Editor.setValue(el.insertText);
-              break;
-            }
-          }
-          break;
-        }
-
-        case "init-en": {
-          for (const el of Snippets) {
-            if (el.label === "lia-template") {
-              Editor.setValue(el.insertText);
-              break;
-            }
-          }
-          break;
-        }
-
+        case "init":
+        case "init-welcome":
+        case "init-full":
+        case "init-en":
         case "init-de": {
-          for (const el of Snippets) {
-            if (el.label === "lia-template-de") {
-              Editor.setValue(el.insertText);
-              break;
-            }
-          }
-          break;
+          const label = {
+            init: "lia-init",
+            "init-full": "lia-template-full",
+            "init-en": "lia-template",
+            "init-de": "lia-template-de",
+          }[cmd];
+          const template = label
+            ? Snippets.find((el) => el.label === label)?.insertText
+            : tutorialFor(this.$i18n.locale);
+          const model = Editor.getModel();
+          // One click would wipe a whole course: ask first, and replace it as
+          // an edit so that Ctrl+Z brings it back (setValue() drops the undo history).
+          if (!template) return;
+          if (model.getValue().trim() && !window.confirm(this.$t("toolbar.buttons.initConfirm"))) return;
+          Editor.pushUndoStop();
+          Editor.executeEdits("", [{ range: model.getFullModelRange(), text: template }]);
+          Editor.pushUndoStop();
+          Editor.setPosition({ lineNumber: 1, column: 1 });
+          Editor.revealLine(1);
+          Editor.focus();
+          return;
         }
 
         case "italic": {
@@ -1216,27 +1207,29 @@ I (study) ~[[ am going to study ]]~ harder this term.
       }
     },
 
+    // Make an independent copy: the whole project with all its files, or just
+    // the text when the course was opened from a link (no project).
     fork() {
       const id = Utils.randomString(24);
-      const yDoc = new Y.Doc();
-      const yText = yDoc.getText(id);
-      const yMap = yDoc.getMap("blob");
-
-      if (this.blob !== null) {
-        this.blob.forEach((value, key) => {
-          yMap.set(key, value);
-        });
-      }
-
-      yText.insert(0, this.getValue());
-
-      const indexeddbProvider = new IndexeddbPersistence(id, yDoc);
-
-      indexeddbProvider.on("synced", (event: any) => {
-        console.log("liascript: fork");
-
-        navigateTo("?/edit/" + id);
+      const src: ProjectDoc | null = this.projectDoc;
+      const copy = getProjectDoc(id);
+      copy.ydoc.transact(() => {
+        this.blob?.forEach((value, key) => copy.blob.set(key, value));
+        if (!src) {
+          copy.setText(copy.getMainPath(), this.getValue());
+          return;
+        }
+        // first, so that the main document's path is routed to `content` below
+        copy.meta.set("mainPath", src.getMainPath());
+        for (const { path, meta } of src.entries()) {
+          const bytes = meta.type === "file" ? src.readFileData(path) : undefined;
+          if (bytes) copy.importFile(path, bytes, meta.mime);
+          else if (meta.type === "folder") copy.createFolder(path);
+          else copy.createFile(path, meta.mime); // created, never opened: no content yet
+        }
       });
+      handOffProjectDoc(id); // the editor view takes over our reference
+      navigateTo("?/edit/" + id);
     },
 
     initEditor(code: string) {
@@ -1701,6 +1694,8 @@ I (study) ~[[ am going to study ]]~ harder this term.
         });
       });
 
+      project.fileText.observe(this.onFileTextChange);
+
       // Bind Monaco to the main course document (this also creates the model).
       this.openMain();
     },
@@ -1729,6 +1724,7 @@ I (study) ~[[ am going to study ]]~ harder this term.
     // Release our reference to the shared document; it is destroyed once both
     // the editor and the file explorer have released it.
     if (this.projectDoc) {
+      this.projectDoc.fileText.unobserve(this.onFileTextChange);
       releaseProjectDoc(this.projectDoc.storageId);
       this.projectDoc = null;
     }

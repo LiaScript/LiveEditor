@@ -708,6 +708,7 @@
       "initDocumentFull": "Pamācība – plaša veidne",
       "initDocumentEn": "Īsa veidne (English)",
       "initDocumentDe": "Īsa veidne (Deutsch)",
+      "initConfirm": "Vai aizstāt visu dokumentu ar šo veidni?",
       "backToCourse": "Atpakaļ uz kursu (README.md)"
     },
     "noPreview": "Šim faila tipam priekšskatījums nav pieejams."

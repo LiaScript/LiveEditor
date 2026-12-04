@@ -667,6 +667,7 @@
       "initDocumentFull": "教程 - 完整模板",
       "initDocumentEn": "短模板（英语）",
       "initDocumentDe": "短模板（德语）",
+      "initConfirm": "要用此模板替换整个文档吗？",
       "backToCourse": "返回课程 (README.md)"
     },
     "noPreview": "此文件类型没有可用预览。"

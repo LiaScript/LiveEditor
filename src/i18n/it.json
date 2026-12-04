@@ -667,6 +667,7 @@
       "initDocumentFull": "Tutorial - modello completo",
       "initDocumentEn": "Modello breve (inglese)",
       "initDocumentDe": "Modello breve (tedesco)",
+      "initConfirm": "Sostituire l'intero documento con questo modello?",
       "backToCourse": "Torna al corso (README.md)"
     },
     "noPreview": "Nessuna anteprima disponibile per questo tipo di file."

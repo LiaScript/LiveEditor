@@ -667,6 +667,7 @@
       "initDocumentFull": "튜토리얼 - 종합 템플릿",
       "initDocumentEn": "짧은 템플릿 (영어)",
       "initDocumentDe": "짧은 템플릿 (독일어)",
+      "initConfirm": "문서 전체를 이 템플릿으로 바꾸시겠습니까?",
       "backToCourse": "과정으로 돌아가기 (README.md)"
     },
     "noPreview": "이 파일 형식에는 미리보기를 사용할 수 없습니다."

@@ -667,6 +667,7 @@
       "initDocumentFull": "Tutorial - plantilla completa",
       "initDocumentEn": "Plantilla corta (inglés)",
       "initDocumentDe": "Plantilla corta (alemán)",
+      "initConfirm": "¿Reemplazar todo el documento por esta plantilla?",
       "backToCourse": "Volver al curso (README.md)"
     },
     "noPreview": "No hay vista previa disponible para este tipo de archivo."

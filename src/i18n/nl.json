@@ -667,6 +667,7 @@
       "initDocumentFull": "Tutorial - uitgebreide sjabloon",
       "initDocumentEn": "Korte sjabloon (Engels)",
       "initDocumentDe": "Korte sjabloon (Duits)",
+      "initConfirm": "Het hele document vervangen door dit sjabloon?",
       "backToCourse": "Terug naar de cursus (README.md)"
     },
     "noPreview": "Geen voorbeeld beschikbaar voor dit bestandstype."

@@ -667,6 +667,7 @@
       "initDocumentFull": "Samouczek - kompletny szablon",
       "initDocumentEn": "Krótki szablon (angielski)",
       "initDocumentDe": "Krótki szablon (niemiecki)",
+      "initConfirm": "Zastąpić cały dokument tym szablonem?",
       "backToCourse": "Wróć do kursu (README.md)"
     },
     "noPreview": "Brak podglądu dla tego typu pliku."

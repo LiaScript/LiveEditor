@@ -708,6 +708,7 @@
       "initDocumentFull": "Tutorial – umfassende Vorlage",
       "initDocumentEn": "Kurzvorlage (Englisch)",
       "initDocumentDe": "Kurzvorlage (Deutsch)",
+      "initConfirm": "Das ganze Dokument durch diese Vorlage ersetzen?",
       "backToCourse": "Zurück zum Kurs (README.md)"
     },
     "noPreview": "Keine Vorschau für diesen Dateityp verfügbar."

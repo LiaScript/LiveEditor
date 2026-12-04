@@ -667,6 +667,7 @@
       "initDocumentFull": "Підручник – повний шаблон",
       "initDocumentEn": "Короткий шаблон (англійська)",
       "initDocumentDe": "Короткий шаблон (Deutsch)",
+      "initConfirm": "Замінити весь документ цим шаблоном?",
       "backToCourse": "Назад до курсу (README.md)"
     },
     "noPreview": "Для цього типу файлу перегляд недоступний."

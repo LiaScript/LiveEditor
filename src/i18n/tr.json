@@ -667,6 +667,7 @@
       "initDocumentFull": "Eğitim - kapsamlı şablon",
       "initDocumentEn": "Kısa şablon (İngilizce)",
       "initDocumentDe": "Kısa şablon (Almanca)",
+      "initConfirm": "Tüm belge bu şablonla değiştirilsin mi?",
       "backToCourse": "Kursa geri dön (README.md)"
     },
     "noPreview": "Bu dosya türü için önizleme yok."

@@ -667,6 +667,7 @@
       "initDocumentFull": "Handledning - omfattande mall",
       "initDocumentEn": "Kort mall (engelska)",
       "initDocumentDe": "Kort mall (tyska)",
+      "initConfirm": "Ersätta hela dokumentet med den här mallen?",
       "backToCourse": "Tillbaka till kursen (README.md)"
     },
     "noPreview": "Ingen förhandsvisning tillgänglig för denna filtyp."

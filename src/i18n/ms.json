@@ -708,6 +708,7 @@
       "initDocumentFull": "Tutorial – templat menyeluruh",
       "initDocumentEn": "Templat ringkas (English)",
       "initDocumentDe": "Templat ringkas (Deutsch)",
+      "initConfirm": "Gantikan seluruh dokumen dengan templat ini?",
       "backToCourse": "Kembali ke kursus (README.md)"
     },
     "noPreview": "Tiada pratonton tersedia untuk jenis fail ini."

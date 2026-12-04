@@ -208,7 +208,11 @@ export async function buildProjectZip(
 
   if (blobs) {
     for (const blob of blobs) {
-      zip.file(blob.name, blob.data as any)
+      // Never replace an entry: once the main document has been renamed,
+      // another file can be called README.md and would take the course's place.
+      let name = blob.name
+      while (zip.file(name)) name = name.replace(/(\.[^./]*)?$/, '-1$1')
+      zip.file(name, blob.data as any)
     }
   }
 

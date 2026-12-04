@@ -667,6 +667,7 @@
       "initDocumentFull": "Oktatóanyag - átfogó sablon",
       "initDocumentEn": "Rövid sablon (angol)",
       "initDocumentDe": "Rövid sablon (német)",
+      "initConfirm": "Lecseréled az egész dokumentumot erre a sablonra?",
       "backToCourse": "Vissza a kurzushoz (README.md)"
     },
     "noPreview": "Ehhez a fájltípushoz nem érhető el előnézet."

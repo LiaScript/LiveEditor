@@ -708,6 +708,7 @@
       "initDocumentFull": "Tutorial – comprehensive template",
       "initDocumentEn": "Short template (English)",
       "initDocumentDe": "Short template (Deutsch)",
+      "initConfirm": "Replace the whole document with this template?",
       "backToCourse": "Back to the course (README.md)"
     },
     "noPreview": "No preview available for this file type."

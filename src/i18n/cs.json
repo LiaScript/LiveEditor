@@ -667,6 +667,7 @@
       "initDocumentFull": "Tutoriál - komplexní šablona",
       "initDocumentEn": "Krátká šablona (anglicky)",
       "initDocumentDe": "Krátká šablona (německy)",
+      "initConfirm": "Nahradit celý dokument touto šablonou?",
       "backToCourse": "Zpět ke kurzu (README.md)"
     },
     "noPreview": "Pro tento typ souboru není k dispozici náhled."

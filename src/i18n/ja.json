@@ -667,6 +667,7 @@
       "initDocumentFull": "チュートリアル - 総合テンプレート",
       "initDocumentEn": "短いテンプレート（英語）",
       "initDocumentDe": "短いテンプレート（ドイツ語）",
+      "initConfirm": "ドキュメント全体をこのテンプレートで置き換えますか？",
       "backToCourse": "コースへ戻る (README.md)"
     },
     "noPreview": "このファイルタイプのプレビューはありません。"

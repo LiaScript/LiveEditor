@@ -88,6 +88,8 @@ export default defineComponent({
   methods: {
     rebuild() {
       if (!this.doc) return;
+      // the highlighted file was deleted, renamed or moved
+      if (!this.doc.exists(this.activePath)) this.activePath = this.doc.getMainPath();
       this.tree = this.buildTree(this.doc.entries());
     },
 
@@ -187,7 +189,20 @@ export default defineComponent({
       const parent = node.path.split("/").slice(0, -1).join("/");
       const target = parent ? parent + "/" + next : next;
       if (this.isTaken(target)) return;
+      const active = this.activePath; // rebuild() resets it during the rename
       this.doc?.renamePath(node.path, target);
+      this.follow(active, node.path, target);
+    },
+
+    // The open file got a new path. The editor is still bound to the old text,
+    // which the rename deleted, so open the file where it is now.
+    follow(active: string, from: string, to: string) {
+      if (active !== from && !active.startsWith(from + "/")) return;
+      const path = ProjectDoc.normalize(to + active.slice(from.length));
+      if (!this.doc?.exists(path)) return; // the rename was refused
+      this.activePath = path;
+      if (this.doc.isMain(path)) this.$emit("open-main");
+      else this.$emit("open-asset", { path, mime: this.doc.files.get(path)?.mime });
     },
 
     // Creating/renaming onto an existing path would overwrite it.
@@ -209,7 +224,9 @@ export default defineComponent({
       const base = from.split("/").pop();
       const dst = toFolder ? toFolder + "/" + base : base;
       if (dst !== from && this.isTaken(dst)) return;
+      const active = this.activePath; // rebuild() resets it during the move
       this.doc?.movePath(from, toFolder);
+      this.follow(active, from, dst);
       if (toFolder) this.expandedSet.add(toFolder);
     },
 

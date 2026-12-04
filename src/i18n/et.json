@@ -708,6 +708,7 @@
       "initDocumentFull": "Õpetus – põhjalik mall",
       "initDocumentEn": "Lühike mall (English)",
       "initDocumentDe": "Lühike mall (Deutsch)",
+      "initConfirm": "Kas asendada kogu dokument selle malliga?",
       "backToCourse": "Tagasi kursuse juurde (README.md)"
     },
     "noPreview": "Selle failitüübi jaoks eelvaade puudub."

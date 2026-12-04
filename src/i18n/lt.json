@@ -708,6 +708,7 @@
       "initDocumentFull": "Mokymas – išsamus šablonas",
       "initDocumentEn": "Trumpas šablonas (English)",
       "initDocumentDe": "Trumpas šablonas (Deutsch)",
+      "initConfirm": "Pakeisti visą dokumentą šiuo šablonu?",
       "backToCourse": "Atgal į kursą (README.md)"
     },
     "noPreview": "Šio tipo failams peržiūros nėra."

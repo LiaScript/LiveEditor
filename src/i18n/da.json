@@ -667,6 +667,7 @@
       "initDocumentFull": "Vejledning - omfattende skabelon",
       "initDocumentEn": "Kort skabelon (engelsk)",
       "initDocumentDe": "Kort skabelon (tysk)",
+      "initConfirm": "Erstat hele dokumentet med denne skabelon?",
       "backToCourse": "Tilbage til kurset (README.md)"
     },
     "noPreview": "Ingen forhåndsvisning tilgængelig for denne filtype."
