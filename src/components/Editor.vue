@@ -379,6 +379,19 @@ export default {
       currentModel = editor.createModel("", language);
       currentModel.updateOptions(this.modelOptions(this.editorConfig));
       Editor.setModel(currentModel);
+      // y-monaco has no EOL handling: Monaco turns "\r\n"/"\r" into "\n", so a
+      // "\r" left in the Y.Text (older imports) shifts every following edit.
+      // Only the "\r"s are touched, so peers healing concurrently can't duplicate text.
+      const raw: string = yText.toString();
+      if (raw.includes("\r")) {
+        yText.doc.transact(() => {
+          for (let i = raw.length - 1; i >= 0; i--) {
+            if (raw[i] !== "\r") continue;
+            yText.delete(i, 1);
+            if (raw[i + 1] !== "\n") yText.insert(i, "\n");
+          }
+        });
+      }
       currentBinding = new MonacoBinding(
         yText,
         currentModel,

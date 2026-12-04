@@ -43,24 +43,26 @@ const VIDEO_EXTENSIONS = new Set([
 ]);
 
 /**
- * Decode a text file for the editor. A UTF-8 BOM is cut off (Monaco drops it
- * as well, which would shift every y-monaco offset) and reported, so that
- * readFileData() can restore the exact bytes. Bytes that aren't valid UTF-8
- * (legacy Latin-1 files) are read as Windows-1252, so umlauts survive instead
- * of turning into U+FFFD.
+ * Decode a text file for the editor. A UTF-8 BOM is cut off and "\r\n" / "\r"
+ * become "\n" (Monaco drops / converts both, which would shift every y-monaco
+ * offset); both are reported, so that readFileData() can restore the bytes.
+ * Bytes that aren't valid UTF-8 (legacy Latin-1 files) are read as
+ * Windows-1252, so umlauts survive instead of turning into U+FFFD.
  */
-function decodeText(bytes: Uint8Array): { text: string; bom: boolean } {
+function decodeText(bytes: Uint8Array): { text: string; bom: boolean; crlf: boolean } {
   const bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
   const body = bom ? bytes.subarray(3) : bytes;
+  let text: string;
   try {
-    return { text: new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(body), bom };
+    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(body);
   } catch {
-    return { text: new TextDecoder("windows-1252").decode(body), bom: false };
+    text = new TextDecoder("windows-1252").decode(body);
   }
+  return { text: text.replace(/\r\n?/g, "\n"), bom, crlf: text.includes("\r\n") };
 }
 
-function encodeText(text: string, bom?: boolean): Uint8Array {
-  const body = new TextEncoder().encode(text);
+function encodeText(text: string, bom?: boolean, crlf?: boolean): Uint8Array {
+  const body = new TextEncoder().encode(crlf ? text.replace(/\n/g, "\r\n") : text);
   if (!bom) return body;
   const out = new Uint8Array(body.byteLength + 3);
   out.set([0xef, 0xbb, 0xbf]);
@@ -123,6 +125,8 @@ export interface FileMeta {
   main?: boolean;
   /** text file had a UTF-8 BOM; readFileData() puts it back */
   bom?: boolean;
+  /** text file had "\r\n" line endings; readFileData() puts them back */
+  crlf?: boolean;
 }
 
 export interface FileEntry {
@@ -456,13 +460,16 @@ export class ProjectDoc {
     const norm = ProjectDoc.normalize(path);
     // the main document's text lives in `content` (legacy ydoc.getText(storageId))
     if (norm === this.getMainPath()) {
-      return encodeText(this.content.toString(), this.meta.get("mainBom"));
+      return encodeText(this.content.toString(), this.meta.get("mainBom"), this.meta.get("mainCrlf"));
     }
     const bytes = this.fileData.get(norm);
     if (bytes) return bytes;
     // text files are stored as Y.Text -> encode them back to bytes on demand
     const yt = this.fileText.get(norm);
-    if (yt) return encodeText(yt.toString(), this.files.get(norm)?.bom);
+    if (yt) {
+      const meta = this.files.get(norm);
+      return encodeText(yt.toString(), meta?.bom, meta?.crlf);
+    }
     return undefined;
   }
 
@@ -484,7 +491,7 @@ export class ProjectDoc {
       const created = new Y.Text();
       this.ydoc.transact(() => {
         const bytes = this.fileData.get(norm);
-        const { text: seed, bom } = bytes ? decodeText(bytes) : { text: "", bom: false };
+        const { text: seed, bom, crlf } = bytes ? decodeText(bytes) : { text: "", bom: false, crlf: false };
         this.fileText.set(norm, created);
         if (seed) created.insert(0, seed);
         if (bytes) this.fileData.delete(norm);
@@ -492,7 +499,7 @@ export class ProjectDoc {
           this.ensureParents(norm);
           this.files.set(norm, { type: "file" });
         }
-        this.setBom(norm, bom);
+        this.setEncoding(norm, bom, crlf);
       });
       yt = created;
     }
@@ -540,22 +547,23 @@ export class ProjectDoc {
 
   /** Decode text bytes into the file's Y.Text, remembering a BOM. */
   private importText(norm: string, data: Uint8Array, mime?: string): string {
-    const { text, bom } = decodeText(data);
+    const { text, bom, crlf } = decodeText(data);
     this.ydoc.transact(() => {
       this.setText(norm, text, mime);
-      this.setBom(norm, bom);
+      this.setEncoding(norm, bom, crlf);
     });
     return norm;
   }
 
-  private setBom(norm: string, bom: boolean) {
+  private setEncoding(norm: string, bom: boolean, crlf: boolean) {
     if (norm === this.getMainPath()) {
       // the main document has no `files` entry of its own
       if (!!this.meta.get("mainBom") !== bom) this.meta.set("mainBom", bom);
+      if (!!this.meta.get("mainCrlf") !== crlf) this.meta.set("mainCrlf", crlf);
       return;
     }
     const meta = this.files.get(norm);
-    if (meta && !!meta.bom !== bom) this.files.set(norm, { ...meta, bom });
+    if (meta && (!!meta.bom !== bom || !!meta.crlf !== crlf)) this.files.set(norm, { ...meta, bom, crlf });
   }
 
   /** All explorer entries as a flat list (sorted by path). Always includes the
