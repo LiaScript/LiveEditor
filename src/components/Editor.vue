@@ -376,11 +376,9 @@ export default {
         currentBinding = null;
       }
       const old = currentModel;
-      currentModel = editor.createModel("", language);
-      currentModel.updateOptions(this.modelOptions(this.editorConfig));
-      Editor.setModel(currentModel);
-      // y-monaco has no EOL handling: Monaco turns "\r\n"/"\r" into "\n", so a
-      // "\r" left in the Y.Text (older imports) shifts every following edit.
+      // y-monaco has no EOL handling, it counts every line break as ONE
+      // character. So the Y.Text must not hold a "\r" (older imports, text
+      // typed on Windows) and the model must use "\n" (see below).
       // Only the "\r"s are touched, so peers healing concurrently can't duplicate text.
       const raw: string = yText.toString();
       if (raw.includes("\r")) {
@@ -392,6 +390,15 @@ export default {
           }
         });
       }
+      // On Windows Monaco gives an empty or one-line model "\r\n" line ends,
+      // which shifted every edit below line 1 (the main document is bound
+      // while still empty). Has to happen before the binding exists: setEOL()
+      // reports a full replace, which y-monaco would write into the Y.Text.
+      // shortcut: a later setValue() of one-line or mostly-"\r\n" text brings "\r\n" back on Windows, set the EOL again there if such a call is added
+      currentModel = editor.createModel(yText.toString(), language);
+      currentModel.setEOL(editor.EndOfLineSequence.LF);
+      currentModel.updateOptions(this.modelOptions(this.editorConfig));
+      Editor.setModel(currentModel);
       currentBinding = new MonacoBinding(
         yText,
         currentModel,
@@ -1648,6 +1655,11 @@ I (study) ~[[ am going to study ]]~ harder this term.
       const self = this;
       project.idb.on("synced", (event: any) => {
         console.log("liascript: content from the database is loaded");
+        // The main document was bound before it was loaded, so bindDoc() could
+        // not remove a stored "\r" yet: bind again now that the text is there.
+        if (currentYText && currentYText.toString().includes("\r")) {
+          self.bindDoc(currentYText, currentLanguage);
+        }
         self.$emit("ready");
       });
       // If persistence already synced before this listener was attached
