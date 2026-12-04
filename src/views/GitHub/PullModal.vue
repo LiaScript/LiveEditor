@@ -5,7 +5,7 @@ import { getGithubPat } from "../../ts/utils";
 import { getProjectDoc, releaseProjectDoc, ProjectDoc } from "../../ts/ProjectDoc";
 import * as GitHub from "../../ts/GitHubRepo";
 import type { TreeItem } from "../../ts/GitHubRepo";
-import { computeChanges, importPaths, type FileChange } from "../../ts/githubImport";
+import { computeChanges, importPaths, loadBase, type FileChange } from "../../ts/githubImport";
 import { formatBytes } from "../../ts/fileIcons";
 import AppDialog from "../../components/AppDialog.vue";
 import PatHelp from "../../components/GitHub/PatHelp.vue";
@@ -96,8 +96,10 @@ export default defineComponent({
       this.errorMessage = "";
       this.patReason = "";
       if (!this.doc) this.doc = getProjectDoc(this.storageId, this.connection);
+      // opened right at start, the project may still be loading from browser storage
+      await this.doc!.idb.whenSynced;
       const pat = getGithubPat();
-      const { owner, repo, branch } = this.github;
+      const { owner, repo, branch, commitSha } = this.github;
 
       const result = await GitHub.loadRepoTree(owner, repo, branch, pat);
       if (GitHub.isError(result)) {
@@ -109,18 +111,37 @@ export default defineComponent({
       this.items = result.items;
 
       // empty repository: nothing to pull, treat as up to date instead of erroring
-      const changes = result.empty ? [] : await computeChanges(this.doc!, result.items);
+      const changes = result.empty
+        ? []
+        : await computeChanges(
+            this.doc!,
+            result.items,
+            await loadBase(owner, repo, commitSha, result.commitSha, result.items, pat)
+          );
       // "deleted" (local-centric) means the file exists only on the remote -> new;
-      // "modified" means the remote differs. Both are things we can pull in.
+      // "modified" means the remote differs. Both are things we can pull in,
+      // unless only the local side changed the file: that is for the push.
       this.incoming = changes
-        .filter((c) => c.status === "deleted" || c.status === "modified")
+        .filter((c) => (c.status === "deleted" || c.status === "modified") && c.by !== "local")
         .map((c) => ({
           ...c,
           status: c.status === "deleted" ? "added" : "modified",
         }));
-      this.selected = new Set(this.incoming.map((c) => c.path));
+      // pulling a conflict overwrites local edits, so it has to be ticked on purpose
+      this.selected = new Set(this.incoming.filter((c) => c.by !== "both").map((c) => c.path));
       this.tick++;
+      // nothing to take over: the project already holds everything of the head
+      if (!this.incoming.length && this.headSha !== commitSha) await this.remember();
       this.step = "review";
+    },
+
+    // the head is now the commit the next pull/push compares against
+    async remember() {
+      const { owner, repo, branch } = this.github;
+      await new Dexie().put(this.storageId, {
+        github: { owner, repo, branch, commitSha: this.headSha },
+      });
+      this.$emit("updated", { ...this.github, commitSha: this.headSha });
     },
 
     isSelected(path: string): boolean {
@@ -178,11 +199,9 @@ export default defineComponent({
       }
       this.importedCount = result.imported;
 
-      const database = new Dexie();
-      await database.put(this.storageId, {
-        github: { owner, repo, branch, commitSha: this.headSha },
-      });
-      this.$emit("updated", { ...this.github, commitSha: this.headSha });
+      // Only a complete pull makes the head the new base: a file that was left
+      // out would then look like a local change and the next push would revert it.
+      if (paths.length === this.incoming.length) await this.remember();
 
       this.busy = false;
       this.step = "done";
@@ -247,6 +266,9 @@ export default defineComponent({
             />
             <span class="gh-status" :class="statusClass(c.status)">{{ statusLabel(c.status) }}</span>
             <span class="gh-change-path" :title="c.path">{{ c.path }}</span>
+            <span v-if="c.by === 'both'" class="small text-danger">
+              <i class="bi bi-exclamation-triangle-fill"></i> {{ $t("localFolder.direction.conflict") }}
+            </span>
             <span v-if="c.size != null" class="gh-change-size">{{ formatBytes(c.size) }}</span>
           </li>
         </ul>

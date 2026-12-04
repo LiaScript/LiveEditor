@@ -204,6 +204,8 @@ export default {
       let doc: ReturnType<typeof getProjectDoc> | undefined;
       try {
         doc = getProjectDoc(this.storageId, this.connection || undefined);
+        // the project may still be loading from browser storage
+        await doc.idb.whenSynced;
 
         const mainContent = doc.content.toString();
         const blobs: { name: string; data: Uint8Array }[] = [];

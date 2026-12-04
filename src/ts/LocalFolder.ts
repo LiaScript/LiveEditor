@@ -155,14 +155,17 @@ export async function loadHandle(storageId: string): Promise<DirHandle | undefin
   return (await loadFolder(storageId))?.handle;
 }
 
-/** Persist a freshly picked handle, preserving any existing manifest. */
+/** Persist a freshly picked handle; the manifest is only kept for the same folder. */
 export async function saveHandle(storageId: string, handle: DirHandle): Promise<void> {
   const existing = await loadFolder(storageId);
+  // With the manifest of another folder every editor file would look "deleted
+  // on disk" and the sync would offer to delete it, preselected.
+  const same = await existing?.handle.isSameEntry(handle).catch(() => false);
   await folders().put({
     id: storageId,
     handle,
     name: handle.name,
-    manifest: existing?.manifest || {},
+    manifest: same ? existing!.manifest : {},
   });
 }
 

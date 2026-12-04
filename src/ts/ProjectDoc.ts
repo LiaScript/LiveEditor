@@ -600,6 +600,7 @@ export class ProjectDoc {
 // -----------------------------------------------------------------------------
 
 const registry = new Map<string, ProjectDoc>();
+let persistAsked = false;
 
 /** Acquire the shared ProjectDoc for `storageId` (creating it on first use). */
 export function getProjectDoc(storageId: string, connection?: string): ProjectDoc {
@@ -607,6 +608,12 @@ export function getProjectDoc(storageId: string, connection?: string): ProjectDo
   if (!doc) {
     doc = new ProjectDoc(storageId, connection);
     registry.set(storageId, doc);
+    // Otherwise the browser may clear IndexedDB, i.e. every course, when disk
+    // space runs low. Once per page load: Firefox asks the user, Chrome decides.
+    if (!persistAsked) {
+      persistAsked = true;
+      navigator.storage?.persist?.().catch(() => {});
+    }
   }
   if (doc.handoff) doc.handoff = false; // take over the creator's reference
   else doc.refCount++;

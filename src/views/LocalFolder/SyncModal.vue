@@ -83,6 +83,8 @@ export default defineComponent({
       this.step = "loading";
       this.errorMessage = "";
       if (!this.doc) this.doc = getProjectDoc(this.storageId, this.connection);
+      // opened right at start, the project may still be loading from browser storage
+      await this.doc!.idb.whenSynced;
 
       const record = await LocalFolder.loadFolder(this.storageId);
       if (!record) {

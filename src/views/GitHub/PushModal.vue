@@ -5,7 +5,7 @@ import Dexie from "../../ts/indexDB";
 import { getGithubPat } from "../../ts/utils";
 import { getProjectDoc, releaseProjectDoc, ProjectDoc } from "../../ts/ProjectDoc";
 import * as GitHub from "../../ts/GitHubRepo";
-import { computeChanges, pushChanges, type FileChange } from "../../ts/githubImport";
+import { computeChanges, pushChanges, loadBase, type FileChange } from "../../ts/githubImport";
 import { formatBytes } from "../../ts/fileIcons";
 import AppDialog from "../../components/AppDialog.vue";
 import PatHelp from "../../components/GitHub/PatHelp.vue";
@@ -37,6 +37,8 @@ export default defineComponent({
       doc: null as ProjectDoc | null,
       headSha: "",
       remoteDrift: false,
+      // the remote holds changes of others that the project does not have yet
+      behind: false,
       changes: [] as FileChange[],
       selected: new Set<string>(),
       commitMessage: "",
@@ -97,6 +99,8 @@ export default defineComponent({
       this.patReason = "";
       this.commitMessage = this.$t("github.push.defaultMessage");
       if (!this.doc) this.doc = getProjectDoc(this.storageId, this.connection);
+      // opened right at start, the project may still be loading from browser storage
+      await this.doc!.idb.whenSynced;
       const pat = getGithubPat();
       const { owner, repo, branch, commitSha } = this.github;
 
@@ -116,8 +120,17 @@ export default defineComponent({
         return;
       }
 
-      this.changes = await computeChanges(this.doc!, tree.items);
-      this.selected = new Set(this.changes.map((c) => c.path));
+      const all = await computeChanges(
+        this.doc!,
+        tree.items,
+        await loadBase(owner, repo, commitSha, head, tree.items, pat)
+      );
+      // What only others changed is not ours to push: it would revert their
+      // work. A conflict is listed, but has to be ticked on purpose.
+      this.changes = all.filter((c) => c.by !== "remote");
+      this.behind = all.length > this.changes.length;
+      if (this.behind) this.remoteDrift = true; // also when the last sync is unknown
+      this.selected = new Set(this.changes.filter((c) => c.by !== "both").map((c) => c.path));
       this.tick++;
       this.step = "review";
     },
@@ -231,12 +244,19 @@ export default defineComponent({
         );
         if (GitHub.isError(result)) return this.fail(result);
 
-        // persist the new head so future push/pull diff against it
-        const database = new Dexie();
-        await database.put(this.storageId, {
-          github: { owner, repo, branch, commitSha: result.commitSha },
-        });
-        this.$emit("updated", { ...this.github, commitSha: result.commitSha });
+        // Persist the new head so future push/pull diff against it, but only
+        // if the project holds everything in it: what was left on the remote
+        // would then look like a local change and the next push would revert it.
+        const complete =
+          !this.behind &&
+          !this.changes.some((c) => c.by !== "local" && !this.selected.has(c.path));
+        if (complete) {
+          const database = new Dexie();
+          await database.put(this.storageId, {
+            github: { owner, repo, branch, commitSha: result.commitSha },
+          });
+          this.$emit("updated", { ...this.github, commitSha: result.commitSha });
+        }
 
         this.busy = false;
         this.step = "done";
@@ -309,6 +329,9 @@ export default defineComponent({
           />
           <span class="gh-status" :class="statusClass(c.status)">{{ statusLabel(c.status) }}</span>
           <span class="gh-change-path" :title="c.path">{{ c.path }}</span>
+          <span v-if="c.by === 'both'" class="small text-danger">
+            <i class="bi bi-exclamation-triangle-fill"></i> {{ $t("localFolder.direction.conflict") }}
+          </span>
           <span v-if="c.size != null" class="gh-change-size">{{ formatBytes(c.size) }}</span>
           <button
             v-if="c.isText && c.status !== 'added'"

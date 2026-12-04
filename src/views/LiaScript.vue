@@ -31,6 +31,7 @@ const GitLabPublishModal = defineAsyncComponent(() => import("./GitLab/PublishMo
 const LocalFolderSyncModal = defineAsyncComponent(() => import("./LocalFolder/SyncModal.vue"));
 
 import * as LocalFolder from "../ts/LocalFolder";
+import { peekProjectDoc } from "../ts/ProjectDoc";
 import { detectGitHubRemote, detectGitLabRemote } from "../ts/localFolderSync";
 import { SYNC_ON_OPEN_KEY, BACKUP_ON_OPEN_KEY } from "../ts/createProject";
 import {
@@ -789,6 +790,9 @@ export default {
     },
 
     async downloadZip() {
+      // "Back up" opens this right at start: an unloaded project would give an empty ZIP
+      await peekProjectDoc(this.$props.storageId)?.idb.whenSynced;
+
       const fileName =
         "Project-" + (this.$props?.storageId?.slice(0, 8) || "xxxxxxxx") + ".zip";
 

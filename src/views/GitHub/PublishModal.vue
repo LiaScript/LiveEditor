@@ -90,6 +90,8 @@ export default defineComponent({
       this.patReason = "";
       this.resultUrl = "";
       if (!this.doc) this.doc = getProjectDoc(this.storageId, this.connection);
+      // opened right at start, the project may still be loading from browser storage
+      await this.doc!.idb.whenSynced;
       this.repoName = this.sanitizeName(this.title);
 
       const pat = getGithubPat();

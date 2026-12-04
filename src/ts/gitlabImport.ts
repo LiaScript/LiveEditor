@@ -45,6 +45,27 @@ export interface FileChange {
   size?: number;
   // remote blob sha (modified/deleted) — for fetching the remote version
   remoteSha?: string;
+  // which side changed the file since the last synced commit; "both" is a
+  // conflict: taking either version overwrites the other one's changes
+  by: "local" | "remote" | "both";
+}
+
+/**
+ * Tree of the last synced commit: the common base that tells a local change
+ * from a remote one. undefined when it is unknown or can't be loaded.
+ */
+export async function loadBase(
+  host: string,
+  projectPath: string,
+  commitSha: string,
+  headSha: string,
+  headItems: TreeItem[],
+  pat?: string
+): Promise<TreeItem[] | undefined> {
+  if (!commitSha) return undefined;
+  if (commitSha === headSha) return headItems;
+  const tree = await GitLab.getTree(host, projectPath, commitSha, pat);
+  return GitLab.isError(tree) || tree.truncated ? undefined : tree.items;
 }
 
 /**
@@ -53,17 +74,27 @@ export interface FileChange {
  *   - added    : exists locally, not on the remote
  *   - modified : exists on both, content (git blob sha) differs
  *   - deleted  : exists on the remote, not locally
- * Unchanged files are omitted. GitLab's tree `sha` is a real git blob SHA-1,
+ * Unchanged files are omitted. `baseItems` (tree of the last synced commit)
+ * tells which side changed a file, see FileChange.by. GitLab's tree `sha` is a real git blob SHA-1,
  * so this uses the exact same local-hash-vs-remote-sha strategy as GitHub's.
  */
 export async function computeChanges(
   doc: ProjectDoc,
-  remoteItems: TreeItem[]
+  remoteItems: TreeItem[],
+  baseItems?: TreeItem[]
 ): Promise<FileChange[]> {
   const remote = new Map<string, TreeItem>();
   for (const item of remoteItems) {
     if (item.type === "blob") remote.set(item.path, item);
   }
+
+  // An unknown base counts as an empty one: a file only one side has is that
+  // side's addition, a file that differs is a conflict. Nothing gets deleted
+  // or overwritten on a guess.
+  const base = new Map((baseItems || []).map((i) => [i.path, i.sha]));
+  // a side that still equals the base did not change the file (sha undefined = no file)
+  const by = (path: string, local?: string, remote?: string): FileChange["by"] =>
+    local === base.get(path) ? "remote" : remote === base.get(path) ? "local" : "both";
 
   const changes: FileChange[] = [];
   const localPaths = new Set<string>();
@@ -75,19 +106,24 @@ export async function computeChanges(
     if (!bytes) continue;
     const remoteItem = remote.get(path);
     const isText = isTextFile(path, meta.mime);
+    const localSha = await GitLab.gitBlobSha(bytes);
     if (!remoteItem) {
-      changes.push({ path, status: "added", isText, size: bytes.byteLength });
-    } else {
-      const localSha = await GitLab.gitBlobSha(bytes);
-      if (localSha !== remoteItem.sha) {
-        changes.push({
-          path,
-          status: "modified",
-          isText,
-          size: bytes.byteLength,
-          remoteSha: remoteItem.sha,
-        });
-      }
+      changes.push({
+        path,
+        status: "added",
+        isText,
+        size: bytes.byteLength,
+        by: by(path, localSha, undefined),
+      });
+    } else if (localSha !== remoteItem.sha) {
+      changes.push({
+        path,
+        status: "modified",
+        isText,
+        size: bytes.byteLength,
+        remoteSha: remoteItem.sha,
+        by: by(path, localSha, remoteItem.sha),
+      });
     }
   }
 
@@ -100,6 +136,7 @@ export async function computeChanges(
         isText: isTextFile(path),
         size: item.size,
         remoteSha: item.sha,
+        by: by(path, undefined, item.sha),
       });
     }
   }
