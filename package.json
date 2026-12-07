@@ -21,7 +21,7 @@
     "minisearch": "^7.2.0",
     "pako": "^2.1.0",
     "splitpanes": "^4.1.2",
-    "vue-i18n": "^11.4.17"
+    "vue-i18n": "^11.4.26"
   },
   "devDependencies": {
     "@parcel/packager-raw-url": "^2.16.4",
@@ -78,5 +78,14 @@
     "msgpackr-extract@3.0.4": true,
     "lmdb@2.8.5": true,
     "@swc/core@1.15.41": true
+  },
+  "overrides": {
+    "workbox-cli": {
+      "glob": "^14.0.6",
+      "tmp": "^0.2.6"
+    },
+    "workbox-build": {
+      "glob": "^14.0.6"
+    }
   }
 }
