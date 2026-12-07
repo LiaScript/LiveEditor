@@ -4,7 +4,7 @@
   "description": "LiaEdit – the LiaScript editor",
   "scripts": {
     "sw": "npx workbox injectManifest workbox-config.js",
-    "build": "rm -rf dist && npm run build:index && npm run purge && npm run sw && npm run build:examples && npm run minify:js",
+    "build": "rm -rf dist && npm run build:index && npm run purge && npm run build:examples && npm run minify:js && npm run sw",
     "build:index": "npx parcel build src/index.html --no-cache --no-source-maps --public-url ./",
     "build:examples": "npx parcel build src/examples.html --no-cache --no-source-maps --public-url ./",
     "watch": "rm -rf dist && npx parcel serve src/*.html --no-cache --no-source-maps --open --port 4321",

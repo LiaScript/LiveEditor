@@ -1,39 +1,37 @@
-console.log('service-worker.js')
-
-// advanced config for injectManifest approach
+// Offline support for LiaEdit. Built into dist/sw.js by `npm run sw` (workbox injectManifest).
+// All workbox modules must be touched at top level: the browser only keeps importScripts() from install.
 importScripts(
   'https://storage.googleapis.com/workbox-cdn/releases/7.0.0/workbox-sw.js',
 )
 
-// Detailed logging is very useful during development
-workbox.setConfig({
-  debug: false,
-})
-
-// Updating SW lifecycle to update the app after user triggered refresh
-// self.skipWaiting()
+workbox.setConfig({ debug: false })
 workbox.core.clientsClaim()
 
-// workbox.googleAnalytics.initialize();
+// The whole app (editor, Monaco chunks, workers, LiaScript preview in liascript/).
+// Pages are opened as index.html?/edit/<id> or liascript/index.html?<…>, so the query is
+// ignored when looking up the cached copy; every other precached file has a content hash.
+workbox.precaching.precacheAndRoute(self.__WB_MANIFEST, {
+  ignoreURLParametersMatching: [/.*/],
+})
+
+// Resources from other hosts (imported templates, CDN scripts, images): network first,
+// last copy as offline fallback. APIs and authenticated requests are never stored.
+// The cap matters: this origin's storage quota is shared with the courses' IndexedDB.
 workbox.routing.registerRoute(
-  // Match all navigation requests, except those for URLs whose
-  // path starts with '/admin/'
-  ({request, url}) => request.mode === 'navigate' && url.pathname.startsWith('/course/'),
-  new workbox.strategies.CacheFirst()
-);
-
-//workbox.routing.registerRoute(/\/*/, new workbox.strategies.NetworkFirst())
-workbox.routing.registerRoute(/.*/, new workbox.strategies.CacheFirst())
-
-
-workbox.routing.registerRoute(
-  /https:\/\/code\.responsivevoice\.org/,
-  new workbox.strategies.CacheFirst(),
+  ({ url, request }) =>
+    url.origin !== self.location.origin &&
+    !url.hostname.startsWith('api.') &&
+    !url.pathname.includes('/api/') &&
+    !request.headers.has('authorization') &&
+    !request.headers.has('private-token'),
+  new workbox.strategies.NetworkFirst({
+    cacheName: 'liaedit-external',
+    networkTimeoutSeconds: 5,
+    plugins: [
+      new workbox.expiration.ExpirationPlugin({
+        maxEntries: 200,
+        purgeOnQuotaError: true,
+      }),
+    ],
+  }),
 )
-
-workbox.routing.registerRoute(
-  'https://storage.googleapis.com/workbox-cdn/releases/7.0.0/workbox-sw.js',
-  new workbox.strategies.CacheFirst()
-)
-
-workbox.precaching.precacheAndRoute(self.__WB_MANIFEST)
