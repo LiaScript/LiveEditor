@@ -8,10 +8,14 @@ workbox.setConfig({ debug: false })
 workbox.core.clientsClaim()
 
 // The whole app (editor, Monaco chunks, workers, LiaScript preview in liascript/).
-// Pages are opened as index.html?/edit/<id> or liascript/index.html?<…>, so the query is
-// ignored when looking up the cached copy; every other precached file has a content hash.
+// Pages are opened as ?/edit/<id> or liascript/index.html? (empty query, which workbox's
+// ignoreURLParametersMatching would keep), so the query is cut off when looking up the
+// cached copy; every other precached file has a content hash.
 workbox.precaching.precacheAndRoute(self.__WB_MANIFEST, {
-  ignoreURLParametersMatching: [/.*/],
+  urlManipulation: ({ url }) => {
+    const path = new URL(url.pathname, url)
+    return [path.pathname.endsWith('/') ? new URL('index.html', path) : path]
+  },
 })
 
 // Resources from other hosts (imported templates, CDN scripts, images): network first,
