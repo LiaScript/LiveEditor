@@ -1,6 +1,6 @@
 {
   "name": "liaeditor",
-  "version": "2.2.8--2.7.0",
+  "version": "2.2.9--2.7.1",
   "description": "LiaEdit – the LiaScript editor",
   "scripts": {
     "sw": "npx workbox injectManifest workbox-config.js",
